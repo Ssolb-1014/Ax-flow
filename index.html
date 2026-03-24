@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AXflow — 조직/멤버 관리 와이어프레임</title>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+    :root {
+      --primary: #7c5cfc;
+      --primary-light: #f3f0ff;
+      --primary-border: #c4b5fd;
+      --bg: #ffffff;
+      --bg-page: #fafafa;
+      --gray-50: #fafafa;
+      --gray-100: #f5f5f5;
+      --gray-200: #eeeeee;
+      --gray-300: #e0e0e0;
+      --gray-400: #bdbdbd;
+      --gray-500: #9e9e9e;
+      --gray-600: #757575;
+      --gray-700: #616161;
+      --gray-800: #424242;
+      --gray-900: #212121;
+      --red-50: #fef2f2;
+      --red-500: #ef4444;
+      --red-600: #dc2626;
+      --green-500: #22c55e;
+      --sidebar-w: 56px;
+      --content-max: 860px;
+      --radius: 10px;
+      --radius-sm: 8px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--gray-900);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    /* ===== Global Sidebar (icon-only) ===== */
+    .g-sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: #fff;
+      border-right: 1px solid var(--gray-200);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      z-index: 200;
+    }
+    .g-sidebar .logo {
+      width: 28px; height: 28px;
+      margin-bottom: 28px;
+    }
+    .g-sidebar .logo svg { width: 100%; height: 100%; }
+    .g-sidebar .nav-icons { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .g-sidebar .nav-icon {
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 10px;
+      color: var(--gray-500);
+      cursor: pointer;
+      transition: all .15s;
+      position: relative;
+    }
+    .g-sidebar .nav-icon:hover { background: var(--gray-100); color: var(--gray-700); }
+    .g-sidebar .nav-icon.active { background: var(--primary-light); color: var(--primary); }
+    .g-sidebar .nav-icon svg { width: 20px; height: 20px; }
+    .g-sidebar .bottom-icon { margin-top: auto; }
+
+    /* ===== Page wrapper ===== */
+    .page {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+    }
+
+    /* ===== Top bar ===== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 40px 0;
+      max-width: calc(var(--content-max) + 80px);
+    }
+    .topbar .page-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .topbar .bell {
+      width: 22px; height: 22px;
+      color: var(--gray-600);
+      cursor: pointer;
+    }
+
+    /* ===== Content area ===== */
+    .content {
+      max-width: var(--content-max);
+      padding: 28px 40px 80px;
+    }
+
+    /* ===== Section ===== */
+    .section {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .section:last-child { border-bottom: none; }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-desc {
+      font-size: 13px;
+      color: var(--gray-500);
+      margin-bottom: 16px;
+    }
+    .section-subtitle {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin: 24px 0 10px;
+    }
+
+    /* ===== Form row ===== */
+    .form-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .form-group {
+      flex: 1;
+    }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-800);
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--gray-100);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--gray-900);
+      font-family: inherit;
+      outline: none;
+      transition: border .15s;
+    }
+    .form-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .form-input::placeholder { color: var(--gray-400); }
+    .form-input.readonly {
+      color: var(--gray-500);
+      cursor: default;
+    }
+    .form-input.editable {
+      background: #fff;
+      border: 1px solid var(--gray-300);
+    }
+    select.form-input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239e9e9e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    /* ===== Connected account pill ===== */
+    .account-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--gray-100);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--gray-800);
+    }
+    .account-pill .icon {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: #fee500;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700;
+    }
+    .account-pill .check { color: var(--gray-500); font-size: 13px; }
+
+    /* ===== Toggle ===== */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .toggle {
+      width: 44px; height: 24px;
+      background: var(--gray-300);
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .toggle.on { background: var(--primary); }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 20px; height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform .2s;
+    }
+    .toggle.on::after { transform: translateX(20px); }
+    .toggle-label { font-size: 13px; color: var(--gray-500); }
+
+    /* ===== Button ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: all .15s;
+    }
+    .btn-outline-primary {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary-border);
+      width: 100%;
+      padding: 13px;
+    }
+    .btn-outline-primary:hover { background: var(--primary-light); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { opacity: .9; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--gray-600);
+      border: 1px solid var(--gray-300);
+    }
+    .btn-ghost:hover { background: var(--gray-50); }
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--red-500);
+      border: 1px solid transparent;
+      padding: 6px 0;
+      font-weight: 500;
+    }
+    .btn-danger-outline:hover { text-decoration: underline; }
+    .btn-sm { padding: 7px 14px; font-size: 12px; }
+    .btn-icon { padding: 6px; border-radius: 6px; background: none; border: none; color: var(--gray-500); cursor: pointer; }
+    .btn-icon:hover { background: var(--gray-100); color: var(--gray-700); }
+
+    /* ===== Table ===== */
+    .wf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .wf-table th {
+      text-align: left;
+      padding: 10px 0;
+      font-weight: 500;
+      color: var(--gray-500);
+      border-bottom: 1px solid var(--gray-200);
+      font-size: 12px;
+    }
+    .wf-table td {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-100);
+      color: var(--gray-800);
+      vertical-align: middle;
+    }
+    .wf-table th:last-child,
+    .wf-table td:last-child { text-align: right; }
+    .wf-table tr:last-child td { border-bottom: none; }
+
+    /* ===== Badge ===== */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-owner { background: #fef3c7; color: #92400e; }
+    .badge-admin { background: var(--primary-light); color: var(--primary); }
+    .badge-member { background: var(--gray-100); color: var(--gray-600); }
+    .badge-pending { background: #fff1f2; color: var(--red-500); }
+    .badge-team-admin { background: #ecfdf5; color: #059669; }
+
+    /* ===== Dot menu ===== */
+    .dot-menu {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--gray-400);
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+    .dot-menu:hover { background: var(--gray-100); color: var(--gray-700); }
+
+    /* ===== Stat text ===== */
+    .stat-text {
+      font-size: 12px;
+      color: var(--gray-400);
+      margin-top: 12px;
+    }
+
+    /* ===== Danger zone ===== */
+    .danger-zone {
+      background: var(--gray-50);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-top: 16px;
+    }
+    .danger-zone p {
+      font-size: 13px;
+      color: var(--gray-600);
+      margin-bottom: 8px;
+    }
+    .danger-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--red-500);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .danger-text:hover { text-decoration: underline; }
+    .danger-text svg { width: 16px; height: 16px; }
+
+    /* ===== Info box ===== */
+    .info-box {
+      font-size: 12px;
+      color: var(--gray-500);
+      line-height: 1.6;
+    }
+
+    /* ===== Link row (개인정보, 이용약관 등) ===== */
+    .link-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 0;
+      font-size: 14px;
+      color: var(--gray-800);
+      cursor: pointer;
+    }
+    .link-row:hover { color: var(--primary); }
+    .link-row svg { width: 18px; height: 18px; color: var(--gray-500); }
+
+    /* ===== Logout row ===== */
+    .logout-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 16px;
+      background: var(--gray-50);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--gray-700);
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .logout-row:hover { background: var(--gray-100); }
+    .logout-row svg { width: 18px; height: 18px; }
+
+    /* ===== Modal ===== */
+    .modal-preview {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      max-width: 420px;
+      margin: 24px auto;
+      padding: 28px;
+    }
+    .modal-preview .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .modal-preview .modal-head h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+    .modal-preview .close-x {
+      width: 24px; height: 24px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--gray-400);
+      font-size: 18px;
+    }
+    .modal-preview .close-x:hover { background: var(--gray-100); }
+    .modal-preview .form-label { margin-top: 0; }
+    .modal-preview .form-input { margin-bottom: 14px; }
+    .modal-preview .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    /* ===== Context menu ===== */
+    .ctx-menu-demo {
+      display: inline-block;
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      min-width: 170px;
+      padding: 4px 0;
+    }
+    .ctx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      font-size: 13px;
+      color: var(--gray-700);
+      cursor: pointer;
+    }
+    .ctx-item:hover { background: var(--gray-50); }
+    .ctx-item.danger { color: var(--red-500); }
+    .ctx-divider { border-top: 1px solid var(--gray-200); margin: 2px 0; }
+
+    /* ===== Checkbox list ===== */
+    .check-list {
+      list-style: none;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .check-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      font-size: 13px;
+      color: var(--gray-700);
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .check-list li:last-child { border-bottom: none; }
+    .check-list .tag { margin-left: auto; font-size: 11px; color: var(--gray-400); }
+    .check-list input[type="checkbox"],
+    .check-list input[type="radio"] { accent-color: var(--primary); }
+
+    /* ===== Dropdown demo ===== */
+    .dropdown-demo {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      max-width: 280px;
+      margin: 8px 0 0 60px;
+      overflow: hidden;
+    }
+    .dropdown-item {
+      padding: 12px 16px;
+      cursor: pointer;
+    }
+    .dropdown-item:hover { background: var(--gray-50); }
+    .dropdown-item .name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-800);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dropdown-item .meta { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+    .dropdown-item.active { background: var(--primary-light); }
+    .dropdown-item.active .name { color: var(--primary); }
+    .dropdown-divider { border-top: 1px solid var(--gray-200); }
+    .dropdown-add {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dropdown-add:hover { background: var(--primary-light); }
+
+    /* ===== Flow diagram ===== */
+    .flow-wrap {
+      background: var(--gray-50);
+      border-radius: var(--radius);
+      padding: 32px;
+    }
+    .flow-step {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .step-box {
+      display: inline-block;
+      padding: 11px 28px;
+      border: 1.5px solid var(--gray-300);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-700);
+      background: #fff;
+    }
+    .step-box.highlight {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .flow-arrow { text-align: center; color: var(--gray-400); font-size: 18px; margin: 2px 0; }
+    .flow-branch { text-align: center; font-size: 12px; color: var(--gray-400); margin-bottom: 4px; }
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .flow-grid.two-col {
+      grid-template-columns: repeat(2, 1fr);
+      max-width: 66%;
+      margin: 12px auto 0;
+    }
+    .flow-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+    .flow-card h4 { font-size: 12px; font-weight: 700; color: var(--gray-800); margin-bottom: 6px; }
+    .flow-card ul { list-style: none; font-size: 11px; color: var(--gray-500); }
+    .flow-card ul li::before { content: '• '; color: var(--gray-400); }
+
+    /* ===== Permission table ===== */
+    .perm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .perm-table th {
+      padding: 10px 8px;
+      font-weight: 600;
+      color: var(--gray-600);
+      border-bottom: 1px solid var(--gray-200);
+      text-align: center;
+      font-size: 12px;
+    }
+    .perm-table th:first-child { text-align: left; }
+    .perm-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--gray-100);
+      text-align: center;
+      color: var(--gray-600);
+      font-size: 13px;
+    }
+    .perm-table td:first-child { text-align: left; font-weight: 500; color: var(--gray-800); }
+    .perm-yes { color: var(--primary); }
+    .perm-no { color: var(--gray-300); }
+
+    /* ===== Settings sub-nav (inside content) ===== */
+    .settings-subnav {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--gray-200);
+      padding-bottom: 0;
+    }
+    .settings-subnav a {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-500);
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all .15s;
+    }
+    .settings-subnav a:hover { color: var(--gray-700); }
+    .settings-subnav a.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* ===== Wireframe label (section annotation) ===== */
+    .wf-label {
+      display: inline-block;
+      padding: 3px 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    /* ===== Back link ===== */
+    .back-link {
+      font-size: 13px;
+      color: var(--gray-400);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .back-link:hover { color: var(--gray-600); }
+
+    /* ===== Header bar (org switcher) ===== */
+    .wf-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--gray-900);
+      border-radius: var(--radius);
+      color: #fff;
+    }
+    .wf-header-bar .left { display: flex; align-items: center; gap: 14px; }
+    .wf-header-bar .logo-text { font-weight: 700; font-size: 15px; }
+    .wf-header-bar .org-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 7px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .wf-header-bar .right { display: flex; align-items: center; gap: 16px; font-size: 13px; }
+
+    /* ===== Full-width wireframe (sidebar + content) ===== */
+    .wf-full {
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #fff;
+    }
+    .wf-full-inner {
+      display: flex;
+      min-height: 380px;
+    }
+    .wf-side {
+      width: 190px;
+      min-width: 190px;
+      background: var(--gray-50);
+      border-right: 1px solid var(--gray-200);
+      padding: 20px 12px;
+      font-size: 13px;
+    }
+    .wf-side .org-name { font-weight: 700; font-size: 13px; color: var(--gray-800); }
+    .wf-side .plan-tag { font-size: 11px; color: var(--gray-400); margin-bottom: 16px; }
+    .wf-side .sep { border-top: 1px solid var(--gray-200); margin: 10px 0; }
+    .wf-side .s-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 10px; border-radius: 8px;
+      color: var(--gray-600); cursor: pointer;
+      font-size: 13px; transition: all .15s;
+    }
+    .wf-side .s-item:hover { background: var(--gray-100); }
+    .wf-side .s-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+    .wf-side .s-sub {
+      padding: 5px 10px 5px 32px;
+      font-size: 12px; color: var(--gray-500);
+      border-radius: 6px; cursor: pointer;
+    }
+    .wf-side .s-sub:hover { background: var(--gray-100); color: var(--gray-700); }
+    .wf-side .s-sub.active { color: var(--primary); font-weight: 600; }
+
+    .wf-main {
+      flex: 1;
+      padding: 24px 28px;
+    }
+    .wf-main .page-title {
+      font-size: 17px; font-weight: 700; color: var(--gray-900);
+      margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* ===== Workspace multi-team ===== */
+    .multi-team { font-size: 12px; color: var(--gray-500); }
+
+    /* ===== Section divider inside wireframe ===== */
+    .wf-divider { border-top: 1px dashed var(--gray-300); margin: 16px 0; }
+
+    /* ===== Annotation ===== */
+    .anno {
+      font-size: 11px;
+      color: var(--gray-400);
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .g-sidebar { display: none; }
+      .page { margin-left: 0; }
+      .content { padding: 20px 16px 60px; }
+      .form-row { flex-direction: column; }
+      .wf-full-inner { flex-direction: column; }
+      .wf-side { width: 100%; min-width: 100%; border-right: none; border-bottom: 1px solid var(--gray-200); }
+      .flow-grid, .flow-grid.two-col { grid-template-columns: 1fr; max-width: 100%; }
+    }
+
+    /* ===== Print-friendly ===== */
+    @media print {
+      .g-sidebar { display: none; }
+      .page { margin-left: 0; }
+      .section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== Global sidebar (icon-only, matching screenshot) ===== -->
+<aside class="g-sidebar">
+  <div class="logo">
+    <svg viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#7c5cfc"/>
+      <path d="M8 18 L14 8 L20 18" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="14" cy="20" r="2" fill="#fff"/>
+    </svg>
+  </div>
+  <div class="nav-icons">
+    <div class="nav-icon active" title="설정">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </div>
+    <div class="nav-icon" title="워크스페이스">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+    </div>
+    <div class="nav-icon" title="도구">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+    </div>
+  </div>
+  <div class="nav-icon bottom-icon" title="설정">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  </div>
+</aside>
+
+<!-- ===== Page ===== -->
+<div class="page">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <span class="page-label">설정</span>
+    <svg class="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
+    </svg>
+  </div>
+
+  <div class="content">
+
+    <!-- Settings sub-nav -->
+    <nav class="settings-subnav">
+      <a href="#s3">조직 관리</a>
+      <a href="#s4" class="active">팀 관리</a>
+      <a href="#s5">멤버 관리</a>
+      <a href="#s6">워크스페이스</a>
+      <a href="#billing">결제 관리</a>
+    </nav>
+
+    <!-- ================================================ -->
+    <!-- 1. Organization 전환 (헤더) -->
+    <!-- ================================================ -->
+    <div class="section" id="s1">
+      <span class="wf-label">WF-1</span>
+      <div class="section-title">Organization 전환 (헤더)</div>
+      <p class="section-desc">상단 헤더에서 소속된 Organization을 전환한다.</p>
+
+      <div class="wf-header-bar">
+        <div class="left">
+          <span style="font-size:16px">☰</span>
+          <span class="logo-text">AXflow</span>
+          <button class="org-btn">▾ 한국전자(주)</button>
+        </div>
+        <div class="right">
+          <span>🔔</span>
+          <span>👤 이원규 ▾</span>
+        </div>
+      </div>
+
+      <div class="dropdown-demo">
+        <div class="dropdown-item active">
+          <div class="name">● 한국전자(주)</div>
+          <div class="meta">비즈니스 · 멤버 12명</div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item">
+          <div class="name">○ 이원규의 개인 공간</div>
+          <div class="meta">무료 · 멤버 1명</div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-add">+ 새 Organization 만들기</div>
+      </div>
+    </div>
+
+    <!-- ================================================ -->
+    <!-- 2. 사이드바 네비게이션 -->
+    <!-- ================================================ -->
+    <div class="section" id="s2">
+      <span class="wf-label">WF-2</span>
+      <div class="section-title">사이드바 네비게이션</div>
+      <p class="section-desc">Organization 선택 후 사이드바 구조</p>
+
+      <div class="wf-full">
+        <div class="wf-full-inner">
+          <div class="wf-side">
+            <div class="org-name">한국전자(주)</div>
+            <div class="plan-tag">비즈니스 플랜</div>
+            <div class="sep"></div>
+            <div class="s-item">📊 대시보드</div>
+            <div class="s-item">🔗 지식그래프</div>
+            <div class="s-item">📚 라이브러리</div>
+            <div class="s-item">📝 문서생성</div>
+            <div class="sep"></div>
+            <div class="s-item active">⚙ 설정</div>
+            <div class="s-sub">조직 관리</div>
+            <div class="s-sub">팀 관리</div>
+            <div class="s-sub">멤버 관리</div>
+            <div class="s-sub">워크스페이스</div>
+            <div class="s-sub">결제 관리</div>
+          </div>
+          <div class="wf-main" style="display:flex;align-items:center;justify-content:center;color:var(--gray-400);font-size:14px">
+            (메인 콘텐츠 영역)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================ -->
+    <!-- 3. 조직 관리 -->
+    <!-- ================================================ -->
+    <div class="section" id="s3">
+      <span class="wf-label">WF-3</span>
+      <div class="section-title">조직 관리</div>
+      <p class="section-desc">Owner만 접근 가능한 Organization 설정 화면</p>
+
+      <div class="wf-full">
+        <div class="wf-full-inner">
+          <div class="wf-side">
+            <div class="s-item">⚙ 설정</div>
+            <div class="s-sub active">조직 관리</div>
+            <div class="s-sub">팀 관리</div>
+            <div class="s-sub">멤버 관리</div>
+            <div class="s-sub">워크스페이스</div>
+            <div class="s-sub">결제 관리</div>
+          </div>
+          <div class="wf-main">
+            <div class="page-title">조직 관리</div>
+
+            <!-- 조직 이름 -->
+            <div class="section-subtitle">조직 이름</div>
+            <div class="form-row">
+              <div class="form-group">
+                <input class="form-input" value="한국전자(주)" readonly>
+              </div>
+              <div style="flex:0"><button class="btn btn-ghost btn-sm">변경</button></div>
+            </div>
+
+            <div style="border-top:1px solid var(--gray-200);margin:20px 0"></div>
+
+            <!-- 플랜 정보 -->
+            <div class="section-subtitle">플랜 정보</div>
+            <div style="font-size:13px;color:var(--gray-600);line-height:2.2">
+              현재 플랜: <strong>비즈니스</strong><br>
+              멤버: <strong>12</strong> / 30명<br>
+              팀: <strong>3</strong> / 5개
+            </div>
+
+            <div style="border-top:1px solid var(--gray-200);margin:20px 0"></div>
+
+            <!-- Owner 위임 -->
+            <div class="section-subtitle">Owner 위임</div>
+            <div style="font-size:13px;color:var(--gray-600);margin-bottom:12px">
+              현재 Owner: <strong>이원규</strong> (you)
+            </div>
+            <button class="btn btn-ghost btn-sm">Owner 위임하기</button>
+
+            <div style="border-top:1px solid var(--gray-200);margin:20px 0"></div>
+
+            <!-- 위험 영역 -->
+            <div class="danger-zone">
+              <p>조직을 삭제하면 모든 팀, 워크스페이스, 데이터가 영구 삭제됩니다.</p>
+              <span class="danger-text">
+                계정 삭제
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================ -->
+    <!-- 4. 팀 관리 -->
+    <!-- ================================================ -->
+    <div class="section" id="s4">
+      <span class="wf-label">WF-4</span>
+      <div class="section-title">팀 관리</div>
+      <p class="section-desc">팀 목록 조회, 팀 생성, 팀 상세 설정</p>
+
+      <!-- 4-1 팀 목록 -->
+      <div class="section-subtitle">4-1. 팀 목록</div>
+      <div class="wf-full">
+        <div class="wf-full-inner">
+          <div class="wf-side">
+            <div class="s-item">⚙ 설정</div>
+            <div class="s-sub">조직 관리</div>
+            <div class="s-sub active">팀 관리</div>
+            <div class="s-sub">멤버 관리</div>
+            <div class="s-sub">워크스페이스</div>
+            <div class="s-sub">결제 관리</div>
+          </div>
+          <div class="wf-main">
+            <div class="page-title">
+              팀 관리
+              <button class="btn btn-primary btn-sm">+ 팀 만들기</button>
+            </div>
+            <table class="wf-table">
+              <thead><tr><th>팀 이름</th><th>멤버</th><th>생성일</th></tr></thead>
+              <tbody>
+                <tr><td>품질관리팀</td><td>5명</td><td>2026-01-15</td></tr>
+                <tr><td>생산팀</td><td>4명</td><td>2026-02-01</td></tr>
+                <tr><td>설비관리팀</td><td>3명</td><td>2026-03-10</td></tr>
+              </tbody>
+            </table>
+            <p class="stat-text">팀 3 / 5개 사용 중</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-2 팀 만들기 모달 -->
+      <div class="section-subtitle">4-2. 팀 만들기 모달</div>
+      <div class="modal-preview">
+        <div class="modal-head">
+          <h3>팀 만들기</h3>
+          <span class="close-x">✕</span>
+        </div>
+        <label class="form-label">팀 이름 *</label>
+        <input class="form-input" placeholder="예: 품질관리팀">
+        <div class="info-box" style="background:var(--gray-50);padding:10px 12px;border-radius:8px;margin-bottom:4px">
+          ℹ️ 팀 생성 시 기본 워크스페이스가 1개 자동 생성됩니다.
+        </div>
+        <div class="btn-row" style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button class="btn btn-ghost">취소</button>
+          <button class="btn btn-primary">만들기</button>
+        </div>
+      </div>
+
+      <!-- 4-3 팀 상세 -->
+      <div class="section-subtitle">4-3. 팀 상세 / 설정</div>
+      <div class="wf-full">
+        <div class="wf-full-inner">
+          <div class="wf-side">
+            <div class="s-item">⚙ 설정</div>
+            <div class="s-sub">조직 관리</div>
+            <div class="s-sub active">팀 관리</div>
+            <div class="s-sub">멤버 관리</div>
+            <div class="s-sub">워크스페이스</div>
+            <div class="s-sub">결제 관리</div>
+          </div>
+          <div class="wf-main">
+            <div class="back-link">← 팀 관리</div>
+            <div class="page-title">품질관리팀</div>
+
+            <div class="section-subtitle">팀 이름</div>
+            <div class="form-row">
+              <div class="form-group"><input class="form-input" value="품질관리팀" readonly></div>
+              <div style="flex:0"><button class="btn btn-ghost btn-sm">변경</button></div>
+            </div>
+
+            <div style="border-top:1px solid var(--gray-200);margin:20px 0"></div>
+
+            <div class="section-subtitle" style="display:flex;justify-content:space-between;align-items:center">
+              소속 멤버
+              <button class="btn btn-primary btn-sm">+ 멤버 추가</button>
+            </div>
+            <table class="wf-table">
+              <thead><tr><th>이름</th><th>역할</th><th></th></tr></thead>
+              <tbody>
+                <tr><td>이원규</td><td><span class="badge badge-team-admin">Team Admin</span></td><td><span class="dot-menu">···</span></td></tr>
+                <tr><td>박엔지니어</td><td><span class="badge badge-member">Team Member</span></td><td><span class="dot-menu">···</span></td></tr>
+                <tr><td>김사원</td><td><span class="badge badge-member">Team Member</span></td><td><span class="dot-menu">···</span></td></tr>
+                <tr><td>최기술</td><td><span class="badge badge-member">Team Member</span></td><td><span class="dot-menu">···</span></td></tr>
+                <tr><td>정분석</td><td><span class="badge badge-member">Team Member</span></td><td><span class="dot-menu">···</span></td></tr>
+              </tbody>
+            </table>
+
+            <div style="border-top:1px solid var(--gray-200);margin:20px 0"></div>
+
+            <div class="section-subtitle">연결된 워크스페이스</div>
+            <ul style="font-size:13px;color:var(--gray-600);list-style:disc;padding-left:18px;line-height:2">
+              <li>품질관리팀 기본 워크스페이스</li>
+              <li>공용 데이터 워크스페이스</li>
+            </ul>
+
+            <div style="border-top:1px solid var(--gray-200);margin:20px 0"></div>
+
+            <div class="danger-zone">
+              <p>팀을 삭제하면 소속 멤버의 팀 접근이 해제됩니다.</p>
+              <span class="danger-text">
+                팀 삭제
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================ -->
+    <!-- 5. 멤버 관리 -->
+    <!-- ================================================ -->
+    <div class="section" id="s5">
+      <span class="wf-label">WF-5</span>
+      <div class="section-title">멤버 관리</div>
+      <p class="section-desc">멤버 목록, 초대, 역할 변경, 팀 이동, 제거</p>
+
+      <!-- 5-1 멤버 목록 -->
+      <div class="section-subtitle">5-1. 멤버 목록</div>
+      <div class="wf-full">
+        <div class="wf-full-inner">
+          <div class="wf-side">
+            <div class="s-item">⚙ 설정</div>
+            <div class="s-sub">조직 관리</div>
+            <div class="s-sub">팀 관리</div>
+            <div class="s-sub active">멤버 관리</div>
+            <div class="s-sub">워크스페이스</div>
+            <div class="s-sub">결제 관리</div>
+          </div>
+          <div class="wf-main">
+            <div class="page-title">
+              멤버 관리
+              <button class="btn btn-primary btn-sm">+ 멤버 초대</button>
+            </div>
+
+            <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm">전체</button>
+              <button class="btn btn-ghost btn-sm">역할별</button>
+              <button class="btn btn-ghost btn-sm">팀별</button>
+              <input class="form-input" placeholder="🔍 이름/이메일" style="flex:0 0 180px;padding:8px 12px;font-size:12px">
+            </div>
+
+            <table class="wf-table">
+              <thead><tr><th>이름</th><th>이메일</th><th>역할</th><th>소속팀</th><th></th></tr></thead>
+              <tbody>
+                <tr><td>이원규</td><td style="color:var(--gray-500)">wklee@hke.com</td><td><span class="badge badge-owner">Owner</span></td><td>품질관리</td><td></td></tr>
+                <tr><td>김관리</td><td style="color:var(--gray-500)">admin@hke.com</td><td><span class="badge badge-admin">Admin</span></td><td>생산팀</td><td><span class="dot-menu">···</span></td></tr>
+                <tr><td>박엔지니어</td><td style="color:var(--gray-500)">park@hke.com</td><td><span class="badge badge-member">Member</span></td><td>품질관리</td><td><span class="dot-menu">···</span></td></tr>
+                <tr><td>김사원</td><td style="color:var(--gray-500)">kim@hke.com</td><td><span class="badge badge-member">Member</span></td><td>생산팀</td><td><span class="dot-menu">···</span></td></tr>
+                <tr><td>최기술</td><td style="color:var(--gray-500)">choi@hke.com</td><td><span class="badge badge-member">Member</span></td><td>품질관리</td><td><span class="dot-menu">···</span></td></tr>
+                <tr><td>정분석</td><td style="color:var(--gray-500)">jung@hke.com</td><td><span class="badge badge-member">Member</span></td><td>설비관리</td><td><span class="dot-menu">···</span></td></tr>
+              </tbody>
+            </table>
+
+            <div class="wf-divider"></div>
+            <div style="font-size:12px;font-weight:600;color:var(--gray-500);margin-bottom:8px">초대 대기 중</div>
+            <table class="wf-table">
+              <tbody>
+                <tr>
+                  <td>신입사</td>
+                  <td style="color:var(--gray-500)">new@hke.com</td>
+                  <td><span class="badge badge-pending">대기중</span></td>
+                  <td style="font-size:11px;color:var(--gray-400)">만료: 2026-03-30</td>
+                  <td><button class="btn btn-ghost btn-sm">재초대</button></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="stat-text">멤버 12 / 30명</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-2 멤버 초대 모달 -->
+      <div class="section-subtitle">5-2. 멤버 초대 모달</div>
+      <div class="modal-preview">
+        <div class="modal-head">
+          <h3>멤버 초대</h3>
+          <span class="close-x">✕</span>
+        </div>
+        <label class="form-label">이메일 주소 *</label>
+        <input class="form-input" placeholder="example@company.com">
+        <label class="form-label">역할</label>
+        <select class="form-input">
+          <option>Member</option>
+          <option>Admin</option>
+        </select>
+        <label class="form-label">소속 팀</label>
+        <ul class="check-list" style="margin-bottom:14px">
+          <li><input type="checkbox"> 품질관리팀</li>
+          <li><input type="checkbox"> 생산팀</li>
+          <li><input type="checkbox"> 설비관리팀</li>
+        </ul>
+        <div class="info-box" style="background:var(--gray-50);padding:10px 12px;border-radius:8px">
+          ℹ️ 초대 이메일이 발송되며, 7일 이내 미수락 시 만료됩니다.
+        </div>
+        <div class="btn-row" style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button class="btn btn-ghost">취소</button>
+          <button class="btn btn-primary">초대하기</button>
+        </div>
+      </div>
+
+      <!-- 5-3 / 5-4 액션 메뉴 -->
+      <div class="section-subtitle">5-3 / 5-4. 멤버 액션 메뉴 &amp; 역할 변경</div>
+      <div style="display:flex;gap:16px;align-items:start;flex-wrap:wrap">
+        <div class="ctx-menu-demo">
+          <div class="ctx-item">역할 변경 <span style="color:var(--gray-400)">▸</span></div>
+          <div class="ctx-divider"></div>
+          <div class="ctx-item">팀 이동</div>
+          <div class="ctx-divider"></div>
+          <div class="ctx-item danger">멤버 제거</div>
+        </div>
+        <div style="color:var(--gray-300);font-size:20px;padding-top:12px">→</div>
+        <div class="ctx-menu-demo">
+          <div class="ctx-item">○ Owner</div>
+          <div class="ctx-item">○ Admin</div>
+          <div class="ctx-item" style="color:var(--primary);font-weight:600">● Member ✓</div>
+        </div>
+      </div>
+
+      <!-- 5-5 팀 이동 모달 -->
+      <div class="section-subtitle">5-5. 팀 이동 모달</div>
+      <div class="modal-preview">
+        <div class="modal-head">
+          <h3>팀 이동</h3>
+          <span class="close-x">✕</span>
+        </div>
+        <p style="font-size:13px;color:var(--gray-700);margin-bottom:14px"><strong>박엔지니어</strong> 님을 이동합니다.</p>
+        <label class="form-label">현재 팀</label>
+        <div class="form-input readonly" style="margin-bottom:6px">품질관리팀</div>
+        <div style="text-align:center;color:var(--gray-400);margin-bottom:6px;font-size:16px">↓</div>
+        <label class="form-label">이동할 팀</label>
+        <select class="form-input">
+          <option>생산팀</option>
+          <option>설비관리팀</option>
+        </select>
+        <div class="info-box" style="background:#fffbeb;padding:10px 12px;border-radius:8px;color:#92400e;margin-top:2px">
+          ⚠️ 기존 팀에서 생성한 데이터는 기존 팀 워크스페이스에 유지되며, 이동 후 접근할 수 없습니다.
+        </div>
+        <div class="btn-row" style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button class="btn btn-ghost">취소</button>
+          <button class="btn btn-primary">이동하기</button>
+        </div>
+      </div>
+
+      <!-- 5-6 멤버 제거 확인 -->
+      <div class="section-subtitle">5-6. 멤버 제거 확인 모달</div>
+      <div class="modal-preview">
+        <div class="modal-head">
+          <h3>⚠️ 멤버 제거</h3>
+          <span class="close-x">✕</span>
+        </div>
+        <p style="font-size:13px;color:var(--gray-700);margin-bottom:12px"><strong>김사원</strong> 님을 조직에서 제거합니다.</p>
+        <ul style="font-size:13px;color:var(--gray-600);line-height:2;padding-left:16px;margin-bottom:16px">
+          <li>해당 멤버의 모든 접근 권한이 즉시 해제됩니다.</li>
+          <li>멤버가 생성한 데이터는 워크스페이스에 보존됩니다.</li>
+        </ul>
+        <div class="btn-row" style="display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn btn-ghost">취소</button>
+          <button class="btn" style="background:var(--red-500);color:#fff">제거하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================ -->
+    <!-- 6. 워크스페이스 관리 -->
+    <!-- ================================================ -->
+    <div class="section" id="s6">
+      <span class="wf-label">WF-6</span>
+      <div class="section-title">워크스페이스 관리</div>
+      <p class="section-desc">워크스페이스 목록, 팀 연결 관리, 상세 설정</p>
+
+      <!-- 6-1 목록 -->
+      <div class="section-subtitle">6-1. 워크스페이스 목록</div>
+      <div class="wf-full">
+        <div class="wf-full-inner">
+          <div class="wf-side">
+            <div class="s-item">⚙ 설정</div>
+            <div class="s-sub">조직 관리</div>
+            <div class="s-sub">팀 관리</div>
+            <div class="s-sub">멤버 관리</div>
+            <div class="s-sub active">워크스페이스</div>
+            <div class="s-sub">결제 관리</div>
+          </div>
+          <div class="wf-main">
+            <div class="page-title">
+              워크스페이스 관리
+              <button class="btn btn-primary btn-sm">+ 워크스페이스 추가</button>
+            </div>
+            <table class="wf-table">
+              <thead><tr><th>이름</th><th>연결된 팀</th><th>데이터</th></tr></thead>
+              <tbody>
+                <tr><td>품질관리 기본</td><td>품질관리팀</td><td>문서 24</td></tr>
+                <tr><td>생산팀 기본</td><td>생산팀</td><td>문서 18</td></tr>
+                <tr><td>설비관리 기본</td><td>설비관리팀</td><td>문서 7</td></tr>
+                <tr><td>공용 데이터</td><td><span class="multi-team">품질관리팀, 생산팀</span></td><td>문서 31</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-2 상세 -->
+      <div class="section-subtitle">6-2. 워크스페이스 상세 — 팀 연결 관리</div>
+      <div class="wf-full">
+        <div class="wf-full-inner">
+          <div class="wf-side">
+            <div class="s-item">⚙ 설정</div>
+            <div class="s-sub">조직 관리</div>
+            <div class="s-sub">팀 관리</div>
+            <div class="s-sub">멤버 관리</div>
+            <div class="s-sub active">워크스페이스</div>
+            <div class="s-sub">결제 관리</div>
+          </div>
+          <div class="wf-main">
+            <div class="back-link">← 워크스페이스</div>
+            <div class="page-title">공용 데이터</div>
+
+            <div class="section-subtitle">워크스페이스 이름</div>
+            <div class="form-row">
+              <div class="form-group"><input class="form-input" value="공용 데이터" readonly></div>
+              <div style="flex:0"><button class="btn btn-ghost btn-sm">변경</button></div>
+            </div>
+
+            <div style="border-top:1px solid var(--gray-200);margin:20px 0"></div>
+
+            <div class="section-subtitle" style="display:flex;justify-content:space-between;align-items:center">
+              연결된 팀
+              <button class="btn btn-primary btn-sm">+ 팀 연결</button>
+            </div>
+            <table class="wf-table">
+              <thead><tr><th>팀 이름</th><th>멤버 수</th><th></th></tr></thead>
+              <tbody>
+                <tr><td>품질관리팀</td><td>5명</td><td><button class="btn btn-ghost btn-sm">연결 해제</button></td></tr>
+                <tr><td>생산팀</td><td>4명</td><td><button class="btn btn-ghost btn-sm">연결 해제</button></td></tr>
+              </tbody>
+            </table>
+            <p class="info-box" style="margin-top:10px">ℹ️ 연결된 팀의 모든 멤버가 이 워크스페이스 데이터에 접근할 수 있습니다.</p>
+
+            <div style="border-top:1px solid var(--gray-200);margin:20px 0"></div>
+
+            <div class="danger-zone">
+              <p>워크스페이스를 삭제하면 포함된 모든 데이터가 영구 삭제됩니다.</p>
+              <span class="danger-text">
+                워크스페이스 삭제
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-3 팀 연결 모달 -->
+      <div class="section-subtitle">6-3. 팀 연결 모달</div>
+      <div class="modal-preview">
+        <div class="modal-head">
+          <h3>팀 연결</h3>
+          <span class="close-x">✕</span>
+        </div>
+        <p style="font-size:13px;color:var(--gray-700);margin-bottom:14px">"공용 데이터" 워크스페이스에 접근할 팀을 선택하세요.</p>
+        <ul class="check-list" style="margin-bottom:14px">
+          <li><input type="checkbox" checked> 품질관리팀 <span class="tag">(연결됨)</span></li>
+          <li><input type="checkbox" checked> 생산팀 <span class="tag">(연결됨)</span></li>
+          <li><input type="checkbox"> 설비관리팀</li>
+        </ul>
+        <div class="btn-row" style="display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn btn-ghost">취소</button>
+          <button class="btn btn-primary">저장</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================ -->
+    <!-- 7. Organization 삭제 확인 -->
+    <!-- ================================================ -->
+    <div class="section" id="s7">
+      <span class="wf-label">WF-7</span>
+      <div class="section-title">Organization 삭제 확인 (다단계)</div>
+      <p class="section-desc">삭제 경고 → 조직 이름 입력 → 최종 확인</p>
+
+      <div class="section-subtitle">7-1. 1단계: 삭제 경고</div>
+      <div class="modal-preview">
+        <div class="modal-head">
+          <h3>⚠️ 조직 삭제</h3>
+          <span class="close-x">✕</span>
+        </div>
+        <p style="font-size:13px;color:var(--gray-700);margin-bottom:12px">"한국전자(주)" 조직을 삭제하면 다음 항목이 모두 영구 삭제됩니다:</p>
+        <ul style="font-size:13px;color:var(--gray-600);line-height:2;padding-left:16px;margin-bottom:12px">
+          <li>팀 3개</li>
+          <li>워크스페이스 4개</li>
+          <li>멤버 12명의 접근 권한</li>
+          <li>모든 문서, 지식그래프, 분석 데이터</li>
+        </ul>
+        <div class="info-box" style="background:var(--gray-50);padding:10px 12px;border-radius:8px">
+          ℹ️ 삭제 요청 후 30일간 유예됩니다. 유예 기간 내 철회할 수 있습니다.
+        </div>
+        <div class="btn-row" style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button class="btn btn-ghost">취소</button>
+          <button class="btn btn-primary">계속</button>
+        </div>
+      </div>
+
+      <div class="section-subtitle">7-2. 2단계: 최종 확인</div>
+      <div class="modal-preview">
+        <div class="modal-head">
+          <h3>⚠️ 최종 확인</h3>
+          <span class="close-x">✕</span>
+        </div>
+        <p style="font-size:13px;color:var(--gray-700);margin-bottom:14px">삭제를 확인하려면 조직 이름을 아래에 입력해주세요.</p>
+        <input class="form-input" placeholder="한국전자(주)">
+        <div class="btn-row" style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button class="btn btn-ghost">취소</button>
+          <button class="btn" style="background:var(--red-500);color:#fff">삭제 요청</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================ -->
+    <!-- 8. Owner 위임 모달 -->
+    <!-- ================================================ -->
+    <div class="section" id="s8">
+      <span class="wf-label">WF-8</span>
+      <div class="section-title">Owner 위임 모달</div>
+      <p class="section-desc">새로운 Owner를 검색·선택하여 위임</p>
+
+      <div class="modal-preview">
+        <div class="modal-head">
+          <h3>Owner 위임</h3>
+          <span class="close-x">✕</span>
+        </div>
+        <p style="font-size:13px;color:var(--gray-700);margin-bottom:14px">
+          새로운 Owner를 선택하세요.<br>
+          위임 후 현재 Owner는 Admin으로 변경됩니다.
+        </p>
+        <input class="form-input" placeholder="🔍 멤버 검색" style="border-radius:8px 8px 0 0;margin-bottom:0">
+        <ul class="check-list" style="border-top:none;border-radius:0 0 8px 8px;margin-bottom:14px">
+          <li><input type="radio" name="owner"> 김관리 <span class="tag">admin@hke.com</span></li>
+          <li style="background:var(--primary-light)"><input type="radio" name="owner" checked> 박엔지니어 <span class="tag">park@hke.com</span></li>
+          <li><input type="radio" name="owner"> 최기술 <span class="tag">choi@hke.com</span></li>
+        </ul>
+        <div class="btn-row" style="display:flex;justify-content:flex-end;gap:8px">
+          <button class="btn btn-ghost">취소</button>
+          <button class="btn btn-primary">위임하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================ -->
+    <!-- 9. 화면 흐름도 -->
+    <!-- ================================================ -->
+    <div class="section" id="s9">
+      <span class="wf-label">WF-9</span>
+      <div class="section-title">화면 흐름도 (Flow)</div>
+      <p class="section-desc">회원가입부터 설정 메뉴까지의 전체 흐름</p>
+
+      <div class="flow-wrap">
+        <div class="flow-step"><div class="step-box">회원가입</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><div class="step-box">개인 Organization 자동 생성 (무료)</div></div>
+        <div class="flow-branch">├── 서비스 체험 (지식그래프, 문서생성 등)</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><div class="step-box highlight">비즈니스 플랜 결제</div></div>
+        <div class="flow-arrow">↓</div>
+
+        <div style="border:1.5px solid var(--gray-200);border-radius:12px;padding:24px;margin-top:8px;background:#fff">
+          <div style="text-align:center;font-weight:700;color:var(--gray-700);margin-bottom:14px;font-size:14px">설정 메뉴</div>
+          <div class="flow-grid">
+            <div class="flow-card"><h4>조직 관리</h4><ul><li>이름변경</li><li>Owner 위임</li><li>조직삭제</li></ul></div>
+            <div class="flow-card"><h4>팀 관리</h4><ul><li>팀 생성</li><li>팀 삭제</li><li>팀 설정</li></ul></div>
+            <div class="flow-card"><h4>멤버 관리</h4><ul><li>멤버 초대</li><li>멤버 제거</li><li>역할 변경</li><li>팀 간 이동</li></ul></div>
+          </div>
+          <div class="flow-grid two-col">
+            <div class="flow-card"><h4>워크스페이스 관리</h4><ul><li>WS 생성</li><li>팀 연결/해제</li><li>WS 삭제</li></ul></div>
+            <div class="flow-card"><h4>결제 관리</h4><ul><li>플랜 변경</li><li>결제 정보</li><li>청구서</li></ul></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================ -->
+    <!-- 10. 권한별 화면 접근 -->
+    <!-- ================================================ -->
+    <div class="section" id="s10">
+      <span class="wf-label">WF-10</span>
+      <div class="section-title">권한별 화면 접근 정리</div>
+      <p class="section-desc">역할별 화면 및 기능 접근 권한 매트릭스</p>
+
+      <table class="perm-table">
+        <thead>
+          <tr>
+            <th>화면</th>
+            <th>Owner</th>
+            <th>Admin</th>
+            <th>Member</th>
+            <th>Team Admin</th>
+            <th>Team Member</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>조직 관리 (이름변경, 삭제, 위임)</td><td class="perm-yes">✅</td><td class="perm-no">—</td><td class="perm-no">—</td><td class="perm-no">—</td><td class="perm-no">—</td></tr>
+          <tr><td>팀 관리 (생성, 삭제)</td><td class="perm-yes">✅</td><td class="perm-yes">✅</td><td class="perm-no">—</td><td class="perm-no">—</td><td class="perm-no">—</td></tr>
+          <tr><td>멤버 관리 (초대, 제거, 역할변경)</td><td class="perm-yes">✅</td><td class="perm-yes">✅</td><td class="perm-no">—</td><td class="perm-no">—</td><td class="perm-no">—</td></tr>
+          <tr><td>팀 내 멤버 관리</td><td class="perm-yes">✅</td><td class="perm-yes">✅</td><td class="perm-no">—</td><td class="perm-yes">✅</td><td class="perm-no">—</td></tr>
+          <tr><td>워크스페이스 팀 연결</td><td class="perm-yes">✅</td><td class="perm-yes">✅</td><td class="perm-no">—</td><td class="perm-no">—</td><td class="perm-no">—</td></tr>
+          <tr><td>워크스페이스 데이터 접근</td><td class="perm-yes">✅</td><td class="perm-yes">✅</td><td class="perm-yes">✅*</td><td class="perm-yes">✅</td><td class="perm-yes">✅</td></tr>
+          <tr><td>결제 관리</td><td class="perm-yes">✅</td><td class="perm-yes">✅</td><td class="perm-no">—</td><td class="perm-no">—</td><td class="perm-no">—</td></tr>
+        </tbody>
+      </table>
+      <p class="info-box" style="margin-top:12px">*소속 Team의 Workspace에만 접근 가능</p>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /page -->
+
+</body>
+</html>
